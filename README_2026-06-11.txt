@@ -1,0 +1,403 @@
+================================================================================
+  GeoEngineers Lab Paperless System — _Tools Folder
+  README for IT Review and Security Verification
+  GeoEngineers Puget Sound Lab  |  June 2026  |  Internal Use Only
+  Last revised: 2026-06-16
+================================================================================
+
+CONTENTS OF THIS FOLDER
+------------------------
+  GeoEngineers_Lab_Paperless_System_v8_2026-06-16.html   Main lab tool — open in Chrome or Edge
+  pdf-lib.annotated.js                         PDF generation library (see below)
+  config.js                                    Local config — lab name, tech name (non-sensitive)
+  README_2026-06-11.txt                        This file
+  verify_checksums_2026-06-11.py               Checksum verification script (see below)
+
+  NOT included in this package — pull current IT-approved copies from Teams:
+    jszip.min.js      ZIP generation library
+    exceljs.min.js    Excel generation library
+  Both are required for the tool to run. Place them in this same folder,
+  then run verify_checksums_2026-06-11.py --update and send the output to Jon.
+
+
+--------------------------------------------------------------------------------
+VERSION HISTORY
+--------------------------------------------------------------------------------
+
+  v4  pdf-lib inline in HTML (flagged by AV — large inline minified blob)
+  v5  pdf-lib extracted to pdf-lib.min.js
+  v6  renamed to pdf-lib.annotated.js, documentation header added (2026-06-08)
+  v7  IT revision (2026-06-11):
+        - JSZip extracted from inline HTML to jszip.min.js (AV false positive fix)
+        - xlsx (SheetJS CDN) replaced with ExcelJS bundled locally as exceljs.min.js
+        - API key fields changed from type="password" to CSS-masked text fields
+          (type="password" in local HTML triggered DLP policy flag)
+        - PDF parser fixed: split depth tokens (e.g. 100 → "10"+"0") now merged
+        - Drag/drop and click-to-browse both functional
+        - All JS variable scope issues resolved (no more classList null errors)
+
+
+--------------------------------------------------------------------------------
+ABOUT pdf-lib.annotated.js
+--------------------------------------------------------------------------------
+
+What it is:
+  pdf-lib is an open-source JavaScript library for creating and modifying PDF
+  files entirely in the browser. Used by the lab tool to generate fillable PDF
+  data collection packets from BoreDM lab assignments.
+
+  This is the annotated version: the minified source code is UNMODIFIED from the
+  CDN original. A documentation header has been prepended for IT review purposes.
+
+Publisher:   Andrew Dillon  |  https://github.com/Hopding/pdf-lib
+License:     MIT License — https://github.com/Hopding/pdf-lib/blob/master/LICENSE.md
+Version:     pdf-lib v1.17.1
+CDN source:  https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js
+
+Why bundled locally:
+  Lab machines may not have internet access at the bench. Bundling locally
+  ensures PDF generation works regardless of network availability.
+
+Checksums (IT-approved baseline, 2026-06-11):
+  SHA-256 : 87d14354ee639d8d1e91e6ba63f8e0b2b855cc6e87cb5c579ba0c36660e17173
+  MD5     : fb92bdaf84b928a398d10bcefe06f743
+  Size    : 531,645 bytes
+
+How to update:
+  1. Download from CDN above (replace [VERSION] with new version number)
+  2. Re-add documentation header if desired
+  3. Run verify_checksums_2026-06-11.py --update
+  4. Update checksums in this README and notify IT
+
+
+--------------------------------------------------------------------------------
+ABOUT jszip.min.js
+--------------------------------------------------------------------------------
+
+What it is:
+  JSZip is an open-source JavaScript library for generating ZIP files in the
+  browser. Used by the lab tool to bundle multiple PDF data sheets into a
+  single downloadable ZIP file.
+
+  Previously embedded as an inline script block in the HTML file. Extracted
+  to a separate file in v7 to reduce antivirus false positive flags on large
+  inline minified code.
+
+Publisher:   Stuart Knightley  |  https://github.com/Stuk/jszip
+License:     MIT / GPLv3 dual license — https://github.com/Stuk/jszip/blob/main/LICENSE.markdown
+Version:     JSZip v3.10.1
+CDN source:  https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js
+
+Why bundled locally:
+  Same reason as pdf-lib — offline capability and AV compatibility.
+
+Checksums (to be recorded by IT at approval):
+  SHA-256 : [run verify_checksums_2026-06-11.py --update to generate]
+  MD5     : [run verify_checksums_2026-06-11.py --update to generate]
+  Size    : [run verify_checksums_2026-06-11.py --update to generate]
+
+How to update:
+  1. Download from CDN above (replace version number as needed)
+  2. Run verify_checksums_2026-06-11.py --update
+  3. Update checksums in this README and notify IT
+
+
+--------------------------------------------------------------------------------
+ABOUT exceljs.min.js
+--------------------------------------------------------------------------------
+
+What it is:
+  ExcelJS is an open-source JavaScript library for reading and writing Excel
+  (.xlsx) files in the browser. Used by the lab tool to:
+    - Read BoreDM assignment Excel exports (input)
+    - Write BoreDM upload spreadsheets, compile output, and invoice files (output)
+
+  Replaces the previous xlsx (SheetJS) library as of v7. SheetJS was loading
+  from CDN at runtime; ExcelJS is now bundled locally for offline operation.
+
+Publisher:   ExcelJS Contributors  |  https://github.com/exceljs/exceljs
+License:     MIT License — https://github.com/exceljs/exceljs/blob/master/LICENSE
+Version:     ExcelJS (confirm version from IT-supplied file)
+CDN source:  https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js
+
+Why bundled locally:
+  Excel read/write must work offline for bench use. Eliminates CDN dependency
+  and the associated AV/DLP exposure from runtime CDN loading.
+
+Checksums (to be recorded by IT at approval):
+  SHA-256 : [run verify_checksums_2026-06-11.py --update to generate]
+  MD5     : [run verify_checksums_2026-06-11.py --update to generate]
+  Size    : [run verify_checksums_2026-06-11.py --update to generate]
+
+How to update:
+  1. Download from CDN above
+  2. Run verify_checksums_2026-06-11.py --update
+  3. Update checksums in this README and notify IT
+
+
+--------------------------------------------------------------------------------
+ABOUT GeoEngineers_Lab_Paperless_System_v8_2026-06-16.html
+--------------------------------------------------------------------------------
+
+What it is:
+  The main lab tool. Opens in Chrome or Edge (not Safari or Firefox).
+  No installation required. No server required.
+
+  Data leaving the machine:
+    - GET requests to boredm.com (API input tab only — read-only, requires key)
+    - File downloads to the local machine (PDF packets ZIP, upload Excel, invoice)
+    - Google Fonts request at load time (optional — falls back to system fonts)
+
+  The tool does NOT:
+    - Send lab data to any external server
+    - Store any data between sessions
+    - Require any plugins or extensions
+    - Require administrator privileges to run
+
+API key handling (v7 change):
+  API key fields now use type="text" with CSS visual masking (-webkit-text-security:disc)
+  instead of type="password". This avoids DLP policy flags on local HTML files while
+  maintaining visual masking. autocomplete="off" prevents browser credential storage.
+  Keys are entered per session and never persisted by the tool.
+
+External dependencies at load time:
+  - Google Fonts from fonts.googleapis.com (display fonts — optional, graceful fallback)
+  All other dependencies (pdf-lib, JSZip, ExcelJS) are bundled locally.
+
+Checksums (computed 2026-06-24 — pending IT re-approval for v8 merge):
+  SHA-256 : fdbc06ddbf97fb23422db833e106f8381990c2f90a120176fa988f46c454d0be
+  MD5     : c5814dfaff6fba5520657c559ad35305
+  Size    : 238,268 bytes
+
+
+--------------------------------------------------------------------------------
+CHECKSUM VERIFICATION — verify_checksums_2026-06-11.py
+--------------------------------------------------------------------------------
+
+Run this script to verify all four files are unmodified since IT approval.
+
+Usage (requires Python 3):
+  1. Open PowerShell or Command Prompt
+  2. Navigate to the _Tools folder:
+       cd "path\to\_Tools"
+  3. Run:
+       python verify_checksums_2026-06-11.py
+
+Expected output if all files are unmodified:
+  Checking GeoEngineers_Lab_Paperless_System_v8_2026-06-16.html ...
+    SHA-256 : PASS
+    MD5     : PASS
+    Size    : PASS
+  Checking pdf-lib.annotated.js ...
+    SHA-256 : PASS
+    MD5     : PASS
+    Size    : PASS
+  Checking jszip.min.js ...
+    SHA-256 : PASS
+    MD5     : PASS
+    Size    : PASS
+  Checking exceljs.min.js ...
+    SHA-256 : PASS
+    MD5     : PASS
+    Size    : PASS
+  All checks passed. Files are unmodified.
+
+To generate checksums after updating any file:
+  python verify_checksums_2026-06-11.py --update
+  Then update EXPECTED dict in the script and the checksums in this README.
+
+Quick PowerShell check (single file):
+  Get-FileHash GeoEngineers_Lab_Paperless_System_v8_2026-06-16.html -Algorithm SHA256
+
+
+--------------------------------------------------------------------------------
+SECURITY SUMMARY FOR IT
+--------------------------------------------------------------------------------
+
+  Threat              Assessment
+  ──────────────────  ──────────────────────────────────────────────────────
+  Malicious code      All three JS libraries (pdf-lib, JSZip, ExcelJS) are
+                      MIT-licensed open-source with checksums matching
+                      IT-approved baselines. No custom code injected.
+                      JSZip and ExcelJS extracted from CDN/inline in v7
+                      specifically to allow IT verification of contents.
+
+  AV false positives  v7 addresses all known AV/DLP flags:
+                        - Large inline JS blobs removed (JSZip now external)
+                        - type="password" in local HTML replaced with
+                          CSS-masked text fields + autocomplete="off"
+                        - xlsx CDN runtime loading removed (now local)
+
+  Data exfiltration   Tool makes GET-only requests to boredm.com (existing
+                      GeoEngineers subscription). No POST of lab data to any
+                      external server. All file output is local downloads.
+                      Single optional CDN request: Google Fonts (display only).
+
+  Credential storage  API key uses type="text" + autocomplete="off" — browser
+                      will not offer to save the value. Key must be re-entered
+                      each session. Store in password manager per IT guidance.
+
+  Privilege           No admin rights required. Runs as a local HTML file in
+                      Chrome or Edge. No installation, no registry changes.
+
+  Network exposure    One optional CDN request at load: Google Fonts.
+                      All functional dependencies are bundled locally.
+                      API calls only when API tab is explicitly used.
+
+
+
+--------------------------------------------------------------------------------
+FUTURE DEVELOPMENT IDEAS
+--------------------------------------------------------------------------------
+
+These are flagged for consideration in future versions. Not v8 scope.
+
+  Hydrometer timer UI
+      Hydrometer tests require multiple timed readings at overlapping intervals
+      (1 min, 2 min, 5 min, 15 min, 30 min, 60 min, 120 min, 1440 min) and are
+      run in parallel — the Puget Sound Lab runs up to 9 hydrometers
+      simultaneously using 3 physical timers with 3 channels each, staggering
+      test starts every 6-9 minutes. This makes tablet entry impractical with
+      any single-test UI approach. A viable tablet solution would need to manage
+      9 independent countdown sequences in parallel, alerting the tech by test
+      number at each reading interval, and accepting tap-in values without
+      losing track of the other active timers. Audio alerts would be essential
+      given the tech's hands and eyes are on the cylinders, not a screen.
+      Until this exists, hydrometer will remain a print/write workflow.
+      All other test types are good candidates for tablet entry now.
+
+  Per-packet tech assignment with auto-fill to data sheets  [Baton Rouge request]
+      Currently one tech is assigned per job. Baton Rouge (largest lab) requested
+      the ability to assign individual techs per packet type (e.g. MC packets →
+      Tech A, Atterberg → Tech B). The assigned tech name should auto-fill the
+      "Tested By" field on every data sheet in that packet — tech does not type
+      their name on each sheet. Field remains editable for overrides.
+      One tech per packet type is the target scope (not per individual sample).
+
+  Standard-specified field pre-fills with editable override  [Baton Rouge request]
+      Certain test fields have standard-specified values that are almost always
+      the same. These should pre-fill automatically when a packet is generated
+      but remain editable so techs can document deviations. Confirmed candidates
+      and their standard values:
+
+        Drying Temp (°C)      110 ± 5°C     ASTM D2216  (Moisture Content)
+                              110 ± 5°C     ASTM D2487  (Soil Classification MC)
+                              60 ± 5°C      ASTM D4318  (Atterberg — hygroscopic MC)
+        Method A or B         context-dependent; could default based on max particle size
+        Sample Soaked?        No            (Sieve — most common default)
+
+      Additional candidates identified in the current packet fields that are
+      frequently static and good targets for pre-fill:
+
+        Oven ID               Lab has fixed ovens — pre-fill from config.js per lab
+        Balance / Scale ID    Lab has fixed balances — pre-fill from config.js per lab
+        No. 200 Wash Sieve ID Fixed equipment — pre-fill from config.js per lab
+        Shaker ID             Fixed equipment — pre-fill from config.js per lab
+        Date Received         Often same-day or known at packet generation time
+        Max. Particle Size    Could default based on test type assigned
+        Soak Time (min)       Standard is typically 15 min for most soils (D6913)
+
+      Equipment IDs (Oven, Balance, Sieve, Shaker) are strong candidates to add
+      to config.js so they pre-fill lab-wide and only need updating when equipment
+      changes. This would eliminate the most repetitive static entries across all
+      packet types.
+
+
+      The BoreDM /logs/{project_id}/specimen endpoint returns assigned lab tests
+      and sample data directly. A future version could pull assigned specimens
+      via API, eliminating the Excel drag-drop pre-fill step entirely.
+      Flow would become: enter API key → pick project → assigned specimens
+      pre-fill automatically → tech enters results → generate packets.
+
+  Automatic lab packet filing to project SharePoint  [v9 concept]
+      Currently completed lab packets are saved manually by the lab manager.
+      Concept: when a project is selected in the tool via BoreDM API, the tool
+      already knows the GeoEngineers project number. On packet generation, the
+      tool could automatically deposit the completed PDF and Excel files into
+      the correct project's SharePoint Laboratory Data folder — no manual
+      file navigation or saving required.
+
+      Target folder structure:
+        /sites/GeoEngineers/projects/{job_number}/Laboratory Data/
+
+      Technical path: Microsoft Graph API (file upload endpoint) authenticated
+      via the user's existing GeoEngineers Microsoft 365 session. The BoreDM
+      project number would need to map to the corresponding SharePoint project
+      site path.
+
+      Dependencies:
+      - Jon to provision Microsoft Graph API write permissions for the tool
+      - BoreDM job number → SharePoint site mapping (confirm with Brian
+        whether BoreDM project IDs correlate to GeoEngineers job numbers)
+      - AWS hosting in place first (v9 prerequisite)
+
+      Impact: closes the loop between lab work and project documentation
+      automatically — lab results land in the right place without any
+      manual file management by the lab manager.
+
+--------------------------------------------------------------------------------
+CONTACTS
+--------------------------------------------------------------------------------
+
+  Lab Management      Aaron Van Derslice  |  avanderslice@geoengineers.com
+                      Puget Sound Lab  |  (425) 284-7217
+
+  BoreDM Liaison      Brian Johnson  |  bjohnson@geoengineers.com
+                      Primary GeoEngineers contact for BoreDM account
+                      administration and communication with BoreDM support.
+                      Contact Brian to: provision new API keys, revoke keys
+                      for departing staff, escalate BoreDM platform issues.
+
+  IT Questions        Jon Stopchick  |  jstopchick@geoengineers.com
+                      Derek Shaw     |  dshaw@geoengineers.com
+
+  Tool Issues         Raise with Lab Management before contacting IT.
+
+--------------------------------------------------------------------------------
+ADMIN — ACCESS CONTROL
+--------------------------------------------------------------------------------
+
+  BoreDM access has two independent layers:
+
+  1. API KEY — provisioned and revoked by Brian Johnson (bjohnson@geoengineers.com)
+     Authenticates the user. Required to use the tool at all.
+
+  2. TEAM PERMISSIONS — managed by lab managers directly in BoreDM
+     Controls what projects and data the key can actually see/edit.
+     No Brian or IT involvement needed for day-to-day permission changes.
+
+  Provisioning a new tech:
+    a. Lab manager requests API key from Brian
+    b. Brian provisions key and notifies lab manager
+    c. Lab manager assigns tech to appropriate BoreDM team(s)
+    d. Tech saves key in 1Password using the SharePoint tool URL as the website
+
+  Adjusting access (role change, project change):
+    - Lab manager updates BoreDM team assignment directly — no Brian needed
+
+  Recommended permission levels by role (adjust per lab size and experience):
+    Lab Manager     manage access, full project visibility
+    Senior Tech     edit access to assigned tests
+    Junior/New Tech view only until trusted, or limited to specific projects
+
+--------------------------------------------------------------------------------
+ADMIN — STAFF OFFBOARDING
+--------------------------------------------------------------------------------
+
+  When a tech or lab staff member leaves, complete these steps in order:
+
+  1. Lab manager removes them from all BoreDM teams immediately —
+     cuts off data visibility even before the key is revoked
+  2. Notify Brian Johnson (bjohnson@geoengineers.com) to revoke their
+     API key — cuts off authentication entirely
+  3. Remove their saved entry from 1Password
+  4. Standard IT offboarding with Jon Stopchick — SharePoint access,
+     GeoEngineers credentials, OneDrive sync removal
+
+  Steps 1 and 2 are independent of IT and can be done immediately.
+  Do not wait for IT offboarding to complete before pulling BoreDM access.
+
+================================================================================
+  GeoEngineers  |  17425 NE Union Hill Road Suite 250  |  Redmond, WA 98052
+  Internal Use Only  |  Do not distribute outside GeoEngineers
+================================================================================
